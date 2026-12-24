@@ -1,0 +1,365 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "id": "git-graph",
+  "name": "Git Graph",
+  "version": "1.0.0",
+  "description": "View a Git Graph of your repository, inspect commits and diffs, and perform Git actions directly from the graph.",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "engines": {
+    "orca": ">=1.4.300"
+  },
+  "pluginApi": 1,
+  "main": "src/worker/main.ts",
+  "capabilities": [
+    { "kind": "workspace:read" },
+    { "kind": "workspace:write" },
+    { "kind": "terminal:send" },
+    { "kind": "storage:own" },
+    { "kind": "settings:own" },
+    { "kind": "notifications:show" }
+  ],
+  "contributes": {
+    "panels": [
+      {
+        "id": "git-graph",
+        "title": "Git Graph",
+        "icon": "branch",
+        "entry": "src/web/panel.html",
+        "ui": "html",
+        "whenHidden": "keep"
+      }
+    ],
+    "customEditors": [
+      {
+        "id": "graph-tab",
+        "title": "Git Graph",
+        "icon": "images/icon.png",
+        "extensions": [".gitgraph"],
+        "entry": "src/web/editor.html",
+        "priority": "default",
+        "contentKind": "text"
+      },
+      {
+        "id": "diff-tab",
+        "title": "Git Diff",
+        "icon": "images/icon.png",
+        "extensions": [".gitgraph-diff"],
+        "entry": "src/web/diff.html",
+        "priority": "default",
+        "contentKind": "text"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "git-graph",
+        "text": "Git Graph",
+        "icon": "branch",
+        "tooltip": "View Git Graph",
+        "alignment": "left",
+        "command": "view"
+      }
+    ],
+    "commands": [
+      {
+        "id": "view",
+        "title": "Git Graph: View Git Graph (git log)",
+        "when": "workspace"
+      },
+      {
+        "id": "fetch",
+        "title": "Git Graph: Fetch from Remote(s)",
+        "when": "workspace"
+      },
+      {
+        "id": "end-all-code-reviews",
+        "title": "Git Graph: End All Code Reviews in Workspace",
+        "when": "workspace"
+      },
+      {
+        "id": "version",
+        "title": "Git Graph: Get Version Information",
+        "when": "global"
+      }
+    ],
+    "events": [
+      { "on": "workspace.changed" },
+      { "on": "workspace.created" },
+      { "on": "workspace.removed" }
+    ],
+    "settings": [
+      {
+        "key": "gitPath",
+        "title": "Git Executable Path",
+        "description": "Path or name of the git executable used by Git Graph.",
+        "type": "string",
+        "default": "git",
+        "maxLength": 1024,
+        "placeholder": "git"
+      },
+      {
+        "key": "graphStyle",
+        "title": "Graph: Style",
+        "description": "Use smooth curves or angular lines when transitioning between branches on the graph.",
+        "type": "string",
+        "enum": ["rounded", "angular"],
+        "enumLabels": ["Rounded", "Angular"],
+        "default": "rounded"
+      },
+      {
+        "key": "graphColours",
+        "title": "Graph: Colours",
+        "description": "Comma-separated list of HEX colours used for branches on the graph.",
+        "type": "string",
+        "default": "#0085d9,#d9008f,#00d90a,#d98500,#a300d9,#ff0000,#00d9cc,#e138e8,#85d900,#dc5b23,#6f24d6,#ffcc00",
+        "maxLength": 512
+      },
+      {
+        "key": "graphUncommittedChanges",
+        "title": "Graph: Uncommitted Changes Style",
+        "description": "How uncommitted changes and HEAD are represented on the graph.",
+        "type": "string",
+        "enum": ["open-circle-at-uncommitted", "open-circle-at-checked-out"],
+        "enumLabels": ["Open Circle at the Uncommitted Changes", "Open Circle at the Checked Out Commit"],
+        "default": "open-circle-at-uncommitted"
+      },
+      {
+        "key": "dateFormat",
+        "title": "Date: Format",
+        "description": "Date format displayed in the Date column.",
+        "type": "string",
+        "enum": ["Date & Time", "Date Only", "ISO Date & Time", "ISO Date Only", "Relative"],
+        "enumLabels": ["Date & Time", "Date Only", "ISO Date & Time", "ISO Date Only", "Relative"],
+        "default": "Date & Time"
+      },
+      {
+        "key": "dateType",
+        "title": "Date: Type",
+        "description": "Whether to display the Author Date or Commit Date of commits.",
+        "type": "string",
+        "enum": ["Author Date", "Commit Date"],
+        "enumLabels": ["Author Date", "Commit Date"],
+        "default": "Author Date"
+      },
+      {
+        "key": "referenceLabelAlignment",
+        "title": "Reference Labels: Alignment",
+        "description": "How branch and tag labels are aligned in commit rows.",
+        "type": "string",
+        "enum": ["Normal", "Branches (on the left) & Tags (on the right)", "Branches (aligned to the graph) & Tags (on the right)"],
+        "enumLabels": ["Normal", "Branches (left) & Tags (right)", "Branches (aligned to graph) & Tags (right)"],
+        "default": "Normal"
+      },
+      {
+        "key": "combineLocalAndRemoteBranchLabels",
+        "title": "Reference Labels: Combine Local and Remote Branch Labels",
+        "description": "Combine local and remote branch labels when they refer to the same branch on the same commit.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "commitDetailsLocation",
+        "title": "Commit Details View: Location",
+        "description": "Where the Commit Details / Comparison View is rendered.",
+        "type": "string",
+        "enum": ["Inline", "Docked to Bottom"],
+        "enumLabels": ["Inline", "Docked to Bottom"],
+        "default": "Inline"
+      },
+      {
+        "key": "commitDetailsAutoCenter",
+        "title": "Commit Details View: Auto Center",
+        "description": "Automatically scroll to center the Commit Details View when opened.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "defaultFileViewType",
+        "title": "Commit Details View: File View Type",
+        "description": "Default file view mode in Commit Details & Comparison Views.",
+        "type": "string",
+        "enum": ["File Tree", "File List"],
+        "enumLabels": ["File Tree", "File List"],
+        "default": "File Tree"
+      },
+      {
+        "key": "compactFolders",
+        "title": "Commit Details View: Compact Folders",
+        "description": "Compress folders with a single child folder into a single combined folder element in File Tree.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "commitOrdering",
+        "title": "Repository: Commit Ordering",
+        "description": "Default commit ordering (can be overridden per repository).",
+        "type": "string",
+        "enum": ["date", "author-date", "topo"],
+        "enumLabels": ["Commit Timestamp Order (date)", "Author Timestamp Order (author-date)", "Topological Order (topo)"],
+        "default": "date"
+      },
+      {
+        "key": "initialLoadCommits",
+        "title": "Repository: Initial Load Commits",
+        "description": "Number of commits to load initially.",
+        "type": "integer",
+        "default": 300,
+        "minimum": 20,
+        "maximum": 5000
+      },
+      {
+        "key": "loadMoreCommits",
+        "title": "Repository: Load More Commits",
+        "description": "Number of additional commits to load on scroll or clicking Load More.",
+        "type": "integer",
+        "default": 100,
+        "minimum": 20,
+        "maximum": 2000
+      },
+      {
+        "key": "loadMoreCommitsAutomatically",
+        "title": "Repository: Load More Automatically",
+        "description": "Automatically load more commits when scrolled to the bottom.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "muteMergeCommits",
+        "title": "Repository: Mute Merge Commits",
+        "description": "Display merge commits with a muted text colour.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "muteCommitsNotAncestorsOfHead",
+        "title": "Repository: Mute Non-HEAD Ancestors",
+        "description": "Display commits that are not ancestors of HEAD with a muted text colour.",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "showRemoteBranches",
+        "title": "Repository: Show Remote Branches",
+        "description": "Show remote branches by default.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "showRemoteHeads",
+        "title": "Repository: Show Remote HEADs",
+        "description": "Show remote HEAD symbolic references (e.g. origin/HEAD).",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "showTags",
+        "title": "Repository: Show Tags",
+        "description": "Show tags in the graph by default.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "showCommitsOnlyReferencedByTags",
+        "title": "Repository: Show Commits Only Referenced By Tags",
+        "description": "Include commits only reachable from tags.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "showStashes",
+        "title": "Repository: Show Stashes",
+        "description": "Show stashes in the graph by default.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "showUncommittedChanges",
+        "title": "Repository: Show Uncommitted Changes",
+        "description": "Show uncommitted working tree changes at the top of the graph.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "showUntrackedFiles",
+        "title": "Repository: Show Untracked Files",
+        "description": "Include untracked files when viewing uncommitted changes.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "showSignatureStatus",
+        "title": "Repository: Show Signature Status",
+        "description": "Show GPG/X.509 signature status in Commit Details View.",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "useMailmap",
+        "title": "Repository: Use Mailmap",
+        "description": "Respect .mailmap files for author and committer display.",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "fetchAndPrune",
+        "title": "Repository: Fetch and Prune",
+        "description": "Prune deleted remote-tracking branches when clicking Fetch.",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "fetchAndPruneTags",
+        "title": "Repository: Fetch and Prune Tags",
+        "description": "Prune deleted remote tags when fetching (requires Fetch and Prune).",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "signCommits",
+        "title": "Repository: Sign Commits",
+        "description": "Sign commits (-S) created by merge, revert, cherry-pick, rebase and pull.",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "signTags",
+        "title": "Repository: Sign Tags",
+        "description": "Sign annotated tags (-s) when adding tags.",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "markdown",
+        "title": "Markdown Formatting",
+        "description": "Render inline Markdown (**bold**, *italic*, `code`) in commit messages and tag details.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "enhancedAccessibility",
+        "title": "Enhanced Accessibility",
+        "description": "Show explicit A|M|D|R|U badges beside changed files in Commit Details View.",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "referenceInputSpaceSubstitution",
+        "title": "Dialog: Reference Input Space Substitution",
+        "description": "Automatically replace spaces entered into branch/tag name fields.",
+        "type": "string",
+        "enum": ["None", "Hyphen", "Underscore"],
+        "enumLabels": ["None", "Hyphen (-)", "Underscore (_)"],
+        "default": "None"
+      },
+      {
+        "key": "showStatusBarItem",
+        "title": "Show Status Bar Item",
+        "description": "Show the Git Graph shortcut button in Orca's status bar.",
+        "type": "boolean",
+        "default": true
+      }
+    ]
+  }
+}

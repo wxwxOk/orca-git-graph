@@ -1,0 +1,1873 @@
+:root {
+  --gg-bg: var(--orca-background, #1e1e1e);
+  --gg-fg: var(--orca-foreground, #cccccc);
+  --gg-card: var(--orca-card, #252526);
+  --gg-popover: var(--orca-popover, #252526);
+  --gg-popover-fg: var(--orca-popover-foreground, var(--gg-fg));
+  --gg-muted: var(--orca-muted, rgba(128, 128, 128, 0.14));
+  --gg-muted-fg: var(--orca-muted-foreground, #8c8c8c);
+  --gg-accent: var(--orca-accent, rgba(128, 128, 128, 0.22));
+  --gg-accent-fg: var(--orca-accent-foreground, var(--gg-fg));
+  --gg-border: var(--orca-border, rgba(128, 128, 128, 0.35));
+  --gg-input: var(--orca-input, rgba(128, 128, 128, 0.45));
+  --gg-ring: var(--orca-ring, #007fd4);
+  --gg-primary: var(--orca-primary, #007fd4);
+  --gg-primary-fg: var(--orca-primary-foreground, #ffffff);
+  --gg-danger: var(--orca-destructive, #f14c4c);
+  --gg-font-sans: var(--orca-font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  --gg-font-mono: var(--orca-font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
+  --gg-added: #73c991;
+  --gg-modified: #e2c08d;
+  --gg-deleted: #c74e39;
+  --gg-renamed: #4ec9b0;
+  --gg-find-match: rgba(234, 92, 0, 0.35);
+  --gg-find-row: rgba(234, 92, 0, 0.16);
+  --gg-flash-1: rgba(0, 133, 217, 0.35);
+  --gg-flash-2: rgba(0, 133, 217, 0.15);
+  --gg-shadow: rgba(0, 0, 0, 0.42);
+}
+
+html.light {
+  --gg-added: #1e7e34;
+  --gg-modified: #895503;
+  --gg-deleted: #ad0707;
+  --gg-renamed: #007777;
+  --gg-find-match: rgba(234, 92, 0, 0.28);
+  --gg-find-row: rgba(234, 92, 0, 0.12);
+  --gg-shadow: rgba(0, 0, 0, 0.18);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  display: block;
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  background-color: var(--gg-bg);
+  color: var(--gg-fg);
+  font-family: var(--gg-font-sans);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+}
+
+code,
+.monospace {
+  font-family: var(--gg-font-mono);
+  font-size: 12px;
+}
+
+code {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background-color: rgba(128, 128, 128, 0.18);
+  line-height: 1.2;
+}
+
+.muted {
+  color: var(--gg-muted-fg);
+}
+
+.centered {
+  text-align: center;
+}
+
+#view {
+  display: block;
+  position: fixed;
+  inset: 0;
+  background-color: var(--gg-bg);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+#view:focus {
+  outline: none;
+}
+
+#content {
+  position: relative;
+}
+
+#eventCaptureElem {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+#eventCaptureElem.dialogBackdrop {
+  background-color: rgba(0, 0, 0, 0.22);
+}
+
+#eventCaptureElem.rowResize {
+  cursor: row-resize;
+}
+
+#eventCaptureElem.colResize {
+  cursor: col-resize;
+}
+
+#scrollShadow.active {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0;
+  box-shadow: 0 -6px 6px 6px var(--gg-shadow);
+  z-index: 20;
+}
+
+/* ---- Top Controls Bar ---- */
+
+#controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  position: relative;
+  padding: 4px 136px 4px 10px;
+  min-height: 40px;
+  border-bottom: 1px solid var(--gg-border);
+  line-height: 30px;
+  font-weight: 700;
+  font-size: 13px;
+  user-select: none;
+  background-color: var(--gg-bg);
+}
+
+#controls.fetchSupported {
+  padding-right: 166px;
+}
+
+#controls.hasOpenTab {
+  padding-right: 166px;
+}
+
+#controls.fetchSupported.hasOpenTab {
+  padding-right: 196px;
+}
+
+#controls.singleRepo #repoControl {
+  display: none;
+}
+
+#repoControl,
+#branchControl,
+#showRemoteBranchesControl {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+#repoDropdown,
+#branchDropdown {
+  margin-left: 5px;
+}
+
+#showRemoteBranchesControl {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+#showRemoteBranchesControl > .customCheckbox {
+  margin-right: 6px;
+}
+
+#openTabBtn,
+#findBtn,
+#terminalBtn,
+#settingsBtn,
+#fetchBtn,
+#refreshBtn {
+  position: absolute;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  margin-top: -12px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#openTabBtn:hover,
+#findBtn:hover,
+#terminalBtn:hover,
+#settingsBtn:hover,
+#fetchBtn:hover,
+#refreshBtn:hover {
+  background-color: var(--gg-accent);
+}
+
+#refreshBtn {
+  right: 8px;
+}
+
+#fetchBtn {
+  display: none;
+  right: 36px;
+}
+
+#controls.fetchSupported #fetchBtn {
+  display: flex;
+}
+
+#settingsBtn {
+  right: 36px;
+}
+#controls.fetchSupported #settingsBtn {
+  right: 64px;
+}
+
+#terminalBtn {
+  right: 64px;
+}
+#controls.fetchSupported #terminalBtn {
+  right: 92px;
+}
+
+#findBtn {
+  right: 92px;
+}
+#controls.fetchSupported #findBtn {
+  right: 120px;
+}
+
+#openTabBtn {
+  right: 120px;
+}
+#controls.fetchSupported #openTabBtn {
+  right: 148px;
+}
+
+#openTabBtn svg,
+#findBtn svg,
+#terminalBtn svg,
+#settingsBtn svg,
+#fetchBtn svg,
+#refreshBtn svg {
+  width: 15px;
+  height: 15px;
+  fill: var(--gg-fg);
+  opacity: 0.78;
+}
+
+#openTabBtn:hover svg,
+#findBtn:hover svg,
+#terminalBtn:hover svg,
+#settingsBtn:hover svg,
+#fetchBtn:hover svg,
+#refreshBtn:hover svg {
+  opacity: 1;
+}
+
+#refreshBtn.refreshing {
+  cursor: default;
+}
+
+#refreshBtn.refreshing svg {
+  animation: loadingSpin 1.1s linear infinite;
+}
+
+@keyframes loadingSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- Dropdowns ---- */
+
+.dropdown {
+  display: none;
+  position: relative;
+  font-size: 13px;
+  font-weight: 400;
+  text-align: left;
+}
+
+.dropdown.loaded {
+  display: inline-block;
+}
+
+.dropdownCurrentValue {
+  background-color: rgba(128, 128, 128, 0.12);
+  border: 1px solid var(--gg-border);
+  border-radius: 5px;
+  height: 26px;
+  line-height: 24px;
+  padding: 0 22px 0 9px;
+  max-width: 28vw;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dropdownCurrentValue:hover {
+  background-color: rgba(128, 128, 128, 0.22);
+}
+
+.dropdownCurrentValue:after {
+  position: absolute;
+  content: "";
+  top: 11px;
+  right: 7px;
+  width: 0;
+  height: 0;
+  border: 4px solid transparent;
+  border-top-color: var(--gg-fg);
+}
+
+.dropdown.dropdownOpen .dropdownCurrentValue {
+  border-radius: 5px 5px 0 0;
+  border-color: var(--gg-ring);
+}
+
+.dropdown.dropdownOpen .dropdownCurrentValue:after {
+  border-top-color: transparent;
+  border-bottom-color: var(--gg-fg);
+  top: 7px;
+}
+
+.dropdownMenu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 190px;
+  max-width: 340px;
+  background-color: var(--gg-popover);
+  color: var(--gg-popover-fg);
+  border: 1px solid var(--gg-border);
+  border-radius: 0 0 6px 6px;
+  box-shadow: 0 6px 20px var(--gg-shadow);
+  z-index: 25;
+  margin-top: -1px;
+}
+
+.dropdown.dropdownOpen .dropdownMenu {
+  display: block;
+}
+
+.dropdownFilter {
+  padding: 4px;
+  border-bottom: 1px solid var(--gg-border);
+}
+
+.dropdownFilterInput {
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--gg-input);
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-size: 12px;
+  color: var(--gg-popover-fg);
+  outline: none;
+}
+
+.dropdownFilterInput:focus {
+  border-color: var(--gg-ring);
+}
+
+.dropdownOptions {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.dropdownOption {
+  position: relative;
+  padding: 5px 10px;
+  line-height: 18px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dropdown.multi .dropdownOption {
+  padding-left: 28px;
+}
+
+.dropdownOption.selected {
+  background-color: rgba(128, 128, 128, 0.14);
+}
+
+.dropdownOption:hover {
+  background-color: var(--gg-accent);
+  color: var(--gg-accent-fg);
+}
+
+.dropdownOptionHint {
+  opacity: 0.55;
+  margin-left: 8px;
+  font-size: 11px;
+}
+
+.dropdownOptionMultiSelected {
+  position: absolute;
+  left: 9px;
+  top: 6px;
+  width: 12px;
+  height: 12px;
+}
+
+.dropdownOptionMultiSelected svg {
+  width: 12px;
+  height: 12px;
+  fill: var(--gg-popover-fg);
+}
+
+.dropdownNoResults {
+  padding: 6px 10px;
+  font-style: italic;
+  color: var(--gg-muted-fg);
+}
+
+/* ---- SVG Commit Graph ---- */
+
+#commitGraph {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+#commitGraph circle {
+  pointer-events: all;
+  cursor: pointer;
+}
+
+#commitGraph circle.current {
+  fill: var(--gg-bg);
+  stroke-width: 2;
+}
+
+#commitGraph circle:not(.current) {
+  stroke: var(--gg-bg);
+  stroke-width: 1;
+  stroke-opacity: 0.8;
+}
+
+#commitGraph circle.stashInner {
+  stroke: var(--gg-bg);
+  stroke-width: 1.25;
+  stroke-opacity: 1;
+  pointer-events: none;
+  fill: transparent;
+}
+
+#commitGraph path.shadow {
+  fill: none;
+  stroke: var(--gg-bg);
+  stroke-opacity: 0.78;
+  stroke-width: 4;
+}
+
+#commitGraph path.line {
+  fill: none;
+  stroke-width: 2;
+}
+
+/* ---- Graph Vertex Tooltip ---- */
+
+#graphTooltip {
+  display: block;
+  position: absolute;
+  pointer-events: none;
+  z-index: 30;
+}
+
+#graphTooltipPointer {
+  position: absolute;
+  width: 26px;
+  height: 2px;
+  left: 4px;
+  top: 0;
+  margin-top: -1px;
+  z-index: 4;
+}
+
+#graphTooltipContent {
+  position: relative;
+  left: 23px;
+  max-width: 360px;
+  background-color: var(--gg-popover);
+  border-width: 2px;
+  border-style: solid;
+  border-radius: 5px;
+  color: var(--gg-popover-fg);
+  font-size: 12.5px;
+  line-height: 21px;
+  white-space: normal;
+  z-index: 5;
+}
+
+#graphTooltipShadow {
+  position: absolute;
+  left: 23px;
+  border-radius: 5px;
+  box-shadow: 0 4px 24px 2px var(--gg-shadow);
+  z-index: 3;
+}
+
+.graphTooltipTitle,
+.graphTooltipSection {
+  padding: 4px 10px;
+}
+
+.graphTooltipTitle {
+  text-align: center;
+  font-weight: 700;
+}
+
+.graphTooltipSection {
+  border-top: 1px solid var(--gg-border);
+}
+
+.graphTooltipRef,
+.graphTooltipCombinedRef {
+  display: inline-block;
+  height: 18px;
+  line-height: 18px;
+}
+
+.graphTooltipRef {
+  margin: 2px;
+  padding: 0 5px;
+  background-color: rgba(128, 128, 128, 0.16);
+  border-radius: 4px;
+  border: 1px solid var(--gg-border);
+  vertical-align: top;
+  font-size: 11.5px;
+}
+
+.graphTooltipCombinedRef {
+  margin-left: 5px;
+  padding-left: 5px;
+  border-left: 1px solid var(--gg-border);
+  font-style: italic;
+}
+
+/* ---- Commit Table ---- */
+
+#commitTable {
+  position: relative;
+  z-index: 1;
+}
+
+#commitTable table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#commitTable table,
+#commitTable tbody,
+#commitTable tr,
+#commitTable th,
+#commitTable td {
+  padding: 0;
+  margin: 0;
+}
+
+#commitTable th,
+#commitTable td {
+  white-space: nowrap;
+  font-size: 13px;
+  cursor: default;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  user-select: none;
+}
+
+#commitTable th {
+  border-bottom: 1px solid var(--gg-border);
+  line-height: 18px;
+  padding: 6px 10px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--gg-muted-fg);
+}
+
+#commitTable td {
+  line-height: 24px;
+  height: 24px;
+  padding: 0 5px;
+}
+
+#commitTable td.descCol {
+  text-align: left;
+}
+
+#commitTable td.dateCol,
+#commitTable td.commitCol {
+  text-align: right;
+  padding-right: 10px;
+}
+
+#commitTable td.authorCol {
+  text-align: left;
+  padding-left: 8px;
+}
+
+#commitTable tr.commit td {
+  cursor: pointer;
+}
+
+#commitTable tr.commit.current span.description .text {
+  font-weight: 700;
+}
+
+#commitTable tr.commit.uncommitted .uncommittedText {
+  font-style: italic;
+  color: var(--gg-muted-fg);
+}
+
+#commitTable tr.commit span.description {
+  display: flex;
+  align-items: center;
+}
+
+#commitTable tr.commit span.description .commitHeadDot,
+#commitTable tr.commit span.description .gitRef {
+  flex-shrink: 0;
+}
+
+#commitTable tr.commit span.description .text {
+  display: inline-block;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  flex-grow: 1;
+}
+
+#commitTable tr.commit.mute td.text,
+#commitTable tr.commit.mute span.description .text {
+  opacity: 0.5;
+}
+
+#commitTable.fixedLayout table {
+  table-layout: fixed;
+}
+
+#commitTable.autoLayout td.descCol,
+#commitTable.autoLayout th:nth-child(2) {
+  width: 100%;
+  max-width: 0;
+}
+
+#commitTable.autoLayout td.authorCol,
+#commitTable.autoLayout th.authorCol {
+  max-width: 130px;
+}
+
+#commitTable.autoLayout td.dateCol,
+#commitTable.autoLayout th.dateCol {
+  max-width: 140px;
+}
+
+#commitTable.autoLayout td.commitCol,
+#commitTable.autoLayout th.commitCol {
+  max-width: 78px;
+}
+
+@media screen and (max-width: 620px) {
+  #controls {
+    justify-content: flex-start;
+    padding-left: 10px;
+    gap: 4px 10px;
+  }
+  #commitTable.autoLayout td.dateCol,
+  #commitTable.autoLayout th.dateCol {
+    max-width: 90px;
+  }
+  #commitTable.autoLayout td.authorCol,
+  #commitTable.autoLayout th.authorCol {
+    max-width: 74px;
+  }
+  #commitTable.autoLayout td.commitCol,
+  #commitTable.autoLayout th.commitCol {
+    max-width: 64px;
+  }
+}
+
+.tableColHeader {
+  position: relative;
+}
+
+.resizeCol {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 6px;
+  cursor: col-resize;
+}
+
+.resizeCol.left {
+  left: 0;
+  border-left: 1px solid rgba(128, 128, 128, 0.22);
+}
+
+.resizeCol.right {
+  right: 0;
+}
+
+#commitTable tr.commit:hover,
+#commitTable tr.commit.contextMenuActive,
+#commitTable tr.commit.graphVertexActive,
+#commitTable tr.commit.dialogActive {
+  background-color: rgba(128, 128, 128, 0.14);
+}
+
+#commitTable tr.commit.commitDetailsOpen {
+  background-color: rgba(128, 128, 128, 0.24);
+}
+
+#commitTable tr.commit.commitDetailsOpen:hover {
+  background-color: rgba(128, 128, 128, 0.32);
+}
+
+#commitTable tr.commit.findCurrentCommit {
+  background-image: linear-gradient(var(--gg-find-row), var(--gg-find-row));
+  outline: 1px solid rgba(234, 92, 0, 0.55);
+  outline-offset: -1px;
+}
+
+#commitTable tr.commit.mute.commitDetailsOpen td.text,
+#commitTable tr.commit.mute.commitDetailsOpen span.description .text,
+#commitTable tr.commit.mute.findCurrentCommit td.text,
+#commitTable tr.commit.mute.findCurrentCommit span.description .text {
+  opacity: 1;
+}
+
+#commitTable tr.commit.flash {
+  animation: flashCommit 0.75s linear;
+}
+
+@keyframes flashCommit {
+  0% {
+  }
+  20% {
+    background-color: var(--gg-flash-1);
+  }
+  35% {
+    background-color: var(--gg-flash-2);
+  }
+  55% {
+    background-color: var(--gg-flash-1);
+  }
+  100% {
+  }
+}
+
+/* ---- Reference Labels (Branch / Tag / Stash Pills) ---- */
+
+.commitHeadDot {
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--git-graph-color);
+  display: inline-block;
+  border-radius: 50%;
+  margin-right: 6px;
+  cursor: help;
+}
+
+.gitRef {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  line-height: 18px;
+  margin-right: 5px;
+  background-color: rgba(128, 128, 128, 0.14);
+  border-radius: 5px;
+  border: 1px solid rgba(128, 128, 128, 0.65);
+  font-size: 11.5px;
+  cursor: default;
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.gitRef.active {
+  border-color: var(--git-graph-color);
+}
+
+.gitRef.active .gitRefName {
+  font-weight: 700;
+}
+
+.gitRef > svg {
+  background-color: var(--git-graph-color);
+  fill: var(--gg-bg);
+  width: 16px;
+  height: 16px;
+  padding: 2px;
+  flex-shrink: 0;
+}
+
+.gitRef.stash > svg {
+  background-color: #808080;
+}
+
+.gitRefName,
+.gitRefHeadRemote {
+  display: inline-block;
+  height: 16px;
+  line-height: 16px;
+  padding: 0 5px;
+}
+
+.gitRefHeadRemote {
+  border-left: 1px solid rgba(128, 128, 128, 0.45);
+  font-style: italic;
+}
+
+.gitRef .gitRefName:hover,
+.gitRef .gitRefHeadRemote:hover,
+.gitRef.contextMenuActive {
+  background-color: rgba(128, 128, 128, 0.18);
+}
+
+body.tagLabelsRightAligned .gitRef.tag {
+  margin-left: 5px;
+  margin-right: 0;
+}
+
+.graphAlignedRefs {
+  display: flex;
+  align-items: center;
+  height: 24px;
+}
+
+/* ---- Commit Details / Comparison View ---- */
+
+#cdv.inline {
+  vertical-align: top;
+}
+
+#cdv.inline td {
+  background-color: rgba(128, 128, 128, 0.08);
+  position: relative;
+  font-size: 13px;
+  line-height: 19px;
+  white-space: normal;
+  height: inherit;
+  padding: 0;
+}
+
+#cdv.inline td.cdvGraphSpacer {
+  background-color: transparent;
+}
+
+#cdv.docked {
+  display: block;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: var(--gg-card);
+  border-top: 1px solid var(--gg-border);
+  font-size: 13px;
+  line-height: 19px;
+  white-space: normal;
+  z-index: 15;
+}
+
+#cdvContent {
+  position: absolute;
+  left: 0;
+  right: 32px;
+  top: 0;
+  bottom: 2px;
+}
+
+#cdv.inline #cdvContent {
+  border-left: 1px solid var(--gg-border);
+}
+
+#cdvControls {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 2px;
+  width: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 4px;
+  gap: 3px;
+}
+
+.cdvControlBtn {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cdvControlBtn:hover {
+  background-color: rgba(128, 128, 128, 0.22);
+}
+
+.cdvControlBtn.active {
+  background-color: rgba(128, 128, 128, 0.3);
+}
+
+.cdvControlBtn svg {
+  width: 15px;
+  height: 15px;
+  fill: var(--gg-fg);
+  opacity: 0.72;
+}
+
+.cdvControlBtn:hover svg,
+.cdvControlBtn.active svg {
+  opacity: 1;
+}
+
+#cdvSummary,
+#cdvFiles,
+#cdvLoading {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-right: 1px solid var(--gg-border);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+#cdvSummary {
+  left: 0;
+  width: 50%;
+  padding: 10px 12px;
+  user-select: text;
+  word-break: break-word;
+}
+
+.cdvSummaryTitle {
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.cdvCompareBlock {
+  padding: 6px 0;
+  border-top: 1px solid var(--gg-border);
+}
+
+.cdvBody {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--gg-border);
+  line-height: 1.5;
+}
+
+.signatureInfo {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-left: 5px;
+  cursor: help;
+}
+
+.signatureInfo svg {
+  width: 14px;
+  height: 14px;
+}
+
+.signatureInfo.G svg,
+.signatureInfo.X svg {
+  fill: #2ea043;
+}
+
+.signatureInfo.U svg,
+.signatureInfo.Y svg,
+.signatureInfo.R svg,
+.signatureInfo.E svg {
+  fill: #d29922;
+}
+
+.signatureInfo.B svg {
+  fill: #f85149;
+}
+
+#cdvFiles {
+  left: 50%;
+  right: 0;
+  padding: 6px 8px 8px 4px;
+  user-select: none;
+}
+
+#cdvFiles ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 20px;
+}
+
+#cdvFiles > ul {
+  padding-left: 8px;
+}
+
+#cdvFiles li {
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cdvNoFiles {
+  padding: 12px;
+  font-style: italic;
+}
+
+#cdvLoading {
+  left: 0;
+  right: 0;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+#cdvLoading svg {
+  width: 16px;
+  height: 16px;
+  fill: var(--gg-fg);
+  animation: loadingSpin 1.1s linear infinite;
+}
+
+.cdvError {
+  color: var(--gg-danger);
+}
+
+#cdvDivider {
+  position: absolute;
+  top: 0;
+  bottom: 6px;
+  left: 50%;
+  width: 6px;
+  cursor: col-resize;
+  z-index: 4;
+}
+
+.cdvHeightResize {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 6px;
+  cursor: row-resize;
+  z-index: 5;
+}
+
+#cdv.inline .cdvHeightResize {
+  bottom: 0;
+  border-bottom: 2px solid var(--gg-border);
+}
+
+#cdv.docked .cdvHeightResize {
+  top: 0;
+}
+
+/* File Tree items */
+
+.fileTreeFileRecord {
+  display: flex;
+  align-items: center;
+  line-height: 20px;
+}
+
+.fileTreeFile,
+.fileTreeFolder {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.fileTreeFile:hover .gitFileName,
+.fileTreeFolder:hover .gitFolderName {
+  text-decoration: underline;
+}
+
+.fileTreeFileIcon,
+.fileTreeFolderIcon,
+.fileTreeFileAction,
+#cdvLastFileViewed {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.fileTreeFileIcon,
+.fileTreeFolderIcon {
+  margin-right: 6px;
+}
+
+.fileTreeFileIcon svg,
+.fileTreeFolderIcon svg,
+.fileTreeFileAction svg,
+#cdvLastFileViewed svg {
+  width: 13px;
+  height: 13px;
+  fill: var(--gg-fg);
+  opacity: 0.65;
+}
+
+#cdvLastFileViewed {
+  margin-left: 6px;
+  cursor: help;
+}
+
+.fileTreeFileAction {
+  margin-left: 6px;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.fileTreeFileRecord:hover .fileTreeFileAction,
+.fileTreeFileRecord.contextMenuActive .fileTreeFileAction {
+  opacity: 1;
+}
+
+.fileTreeFileAction:hover svg {
+  opacity: 1;
+}
+
+.fileTreeFolderContents.hidden {
+  display: none;
+}
+
+.fileTreeFile .gitFileName {
+  color: var(--gg-modified);
+}
+
+.fileTreeFile .gitFileName.A,
+.fileTreeFile .gitFileName.U {
+  color: var(--gg-added);
+}
+
+.fileTreeFile .gitFileName.D {
+  color: var(--gg-deleted);
+}
+
+.fileTreeFile .gitFileName.R {
+  color: var(--gg-renamed);
+}
+
+.fileTreeFileType {
+  margin-left: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.75;
+}
+
+.fileTreeFileAddDel {
+  margin-left: 8px;
+  font-size: 11.5px;
+  font-family: var(--gg-font-mono);
+}
+
+.fileTreeFileAdd {
+  color: var(--gg-added);
+  padding-right: 4px;
+}
+
+.fileTreeFileDel {
+  color: var(--gg-deleted);
+}
+
+.fileTreeFolder.pendingReview .gitFolderName,
+.fileTreeFile.pendingReview .gitFileName {
+  font-weight: 700;
+}
+
+/* ---- Links, Checkboxes, Radios, Buttons ---- */
+
+a,
+span.internalUrl {
+  color: var(--gg-primary);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.roundedBtn {
+  display: inline-block;
+  background-color: rgba(128, 128, 128, 0.14);
+  border: 1px solid var(--gg-border);
+  color: var(--gg-fg);
+  font-size: 13px;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+}
+
+.roundedBtn:hover {
+  background-color: rgba(128, 128, 128, 0.26);
+}
+
+#loadMoreCommitsBtn,
+#rescanForReposBtn {
+  display: block;
+  height: 28px;
+  line-height: 26px;
+  margin: 12px auto;
+  border-radius: 14px;
+}
+
+#loadMoreCommitsBtn {
+  width: 180px;
+}
+
+#rescanForReposBtn {
+  width: 280px;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+}
+
+.customCheckbox,
+.customRadio {
+  display: inline-block;
+  position: relative;
+  background-color: rgba(128, 128, 128, 0.12);
+  border: 1px solid var(--gg-input);
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.customCheckbox {
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+}
+
+.customRadio {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+label > input[type="checkbox"]:checked ~ .customCheckbox:after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 4px;
+  height: 8px;
+  border: solid var(--gg-fg);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+label > input[type="radio"]:checked ~ .customRadio:after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--gg-fg);
+}
+
+/* ---- Context Menu ---- */
+
+.contextMenu {
+  display: block;
+  position: fixed;
+  min-width: 180px;
+  background-color: var(--gg-popover);
+  color: var(--gg-popover-fg);
+  border: 1px solid var(--gg-border);
+  border-radius: 5px;
+  box-shadow: 0 6px 20px var(--gg-shadow);
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+  z-index: 50;
+  user-select: none;
+}
+
+.contextMenu li.contextMenuItem {
+  position: relative;
+  padding: 6px 18px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.contextMenu.checked li.contextMenuItem {
+  padding-left: 32px;
+}
+
+.contextMenu li.contextMenuItem:hover {
+  background-color: var(--gg-accent);
+  color: var(--gg-accent-fg);
+}
+
+.contextMenu li.contextMenuDivider {
+  margin: 4px 8px;
+  border-top: 1px solid var(--gg-border);
+}
+
+.contextMenuItemCheck {
+  position: absolute;
+  left: 11px;
+  top: 7px;
+  width: 13px;
+  height: 13px;
+}
+
+.contextMenuItemCheck svg {
+  width: 12px;
+  height: 12px;
+  fill: var(--gg-popover-fg);
+}
+
+/* ---- Modal Dialogs ---- */
+
+.dialog {
+  display: block;
+  position: fixed;
+  top: 16vh;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 320px;
+  max-width: min(460px, 92vw);
+  max-height: 76vh;
+  overflow-y: auto;
+  background-color: var(--gg-popover);
+  color: var(--gg-popover-fg);
+  border: 1px solid var(--gg-border);
+  border-radius: 6px;
+  box-shadow: 0 12px 36px var(--gg-shadow);
+  font-size: 13px;
+  line-height: 18px;
+  z-index: 45;
+  text-align: center;
+}
+
+.dialogContent {
+  padding: 14px 16px;
+}
+
+.dialogMessage,
+.dialogTitle,
+.dialogAlert {
+  margin-bottom: 10px;
+  text-align: left;
+  word-break: break-word;
+}
+
+.dialogAlert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--gg-danger);
+}
+
+.dialogAlert svg {
+  width: 16px;
+  height: 16px;
+  fill: var(--gg-danger);
+  flex-shrink: 0;
+}
+
+.messageContent {
+  text-align: left;
+  margin-top: 6px;
+  word-break: break-word;
+}
+
+.errorContent {
+  font-family: var(--gg-font-mono);
+  font-size: 12px;
+  padding: 8px;
+  border-radius: 4px;
+  background-color: rgba(128, 128, 128, 0.12);
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.tagDetailsMsg {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--gg-border);
+}
+
+table.dialogForm {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+table.dialogForm td {
+  padding-top: 8px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+table.dialogForm td:first-child {
+  padding-right: 10px;
+  white-space: nowrap;
+}
+
+table.dialogForm td.inputCol {
+  width: 100%;
+}
+
+table.dialogForm input[type="text"],
+.dialogSelect,
+.swSelect {
+  width: 100%;
+  padding: 5px 7px;
+  background-color: var(--gg-bg);
+  border: 1px solid var(--gg-input);
+  border-radius: 4px;
+  color: var(--gg-fg);
+  font-family: var(--gg-font-sans);
+  font-size: 13px;
+  outline: none;
+}
+
+table.dialogForm input[type="text"]:focus,
+.dialogSelect:focus,
+.swSelect:focus {
+  border-color: var(--gg-ring);
+}
+
+.dialogFormCheckbox label,
+.dialogFormRadio label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  margin: 2px 0;
+}
+
+.dialogFieldHeading {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.multiCheckList {
+  max-height: 160px;
+  overflow-y: auto;
+  border: 1px solid var(--gg-border);
+  border-radius: 4px;
+  padding: 6px 8px;
+}
+
+.dialogButtons {
+  margin-top: 14px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.dialog .roundedBtn {
+  padding: 4px 16px;
+  border-radius: 12px;
+  line-height: 20px;
+}
+
+.dialog #dialogAction {
+  background-color: var(--gg-primary);
+  border-color: var(--gg-primary);
+  color: var(--gg-primary-fg);
+}
+
+.dialog.noInput #dialogAction {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.dialog .actionRunning {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 10px;
+}
+
+.dialog .actionRunning svg {
+  width: 16px;
+  height: 16px;
+  fill: var(--gg-popover-fg);
+  animation: loadingSpin 1.1s linear infinite;
+}
+
+/* ---- Find Widget ---- */
+
+.findWidget {
+  display: flex;
+  align-items: center;
+  position: fixed;
+  top: -46px;
+  right: 20px;
+  height: 36px;
+  padding: 0 8px;
+  gap: 4px;
+  z-index: 28;
+  background-color: var(--gg-popover);
+  border: 1px solid var(--gg-border);
+  border-top: none;
+  border-radius: 0 0 6px 6px;
+  box-shadow: 0 4px 14px var(--gg-shadow);
+  color: var(--gg-popover-fg);
+  white-space: nowrap;
+}
+
+.findWidget.active {
+  top: 0;
+}
+
+.findWidget.transition {
+  transition: top 0.16s ease-out;
+}
+
+.findWidget[data-error]:after {
+  content: attr(data-error);
+  position: absolute;
+  top: 36px;
+  left: 0;
+  right: 0;
+  padding: 5px 8px;
+  font-size: 12px;
+  background-color: var(--gg-danger);
+  color: #ffffff;
+  border-radius: 0 0 4px 4px;
+  white-space: normal;
+}
+
+#findInput {
+  width: 170px;
+  height: 24px;
+  padding: 2px 6px;
+  background-color: var(--gg-bg);
+  color: var(--gg-fg);
+  border: 1px solid var(--gg-input);
+  border-radius: 4px;
+  font-size: 13px;
+  outline: none;
+}
+
+#findInput:focus {
+  border-color: var(--gg-ring);
+}
+
+.findModifier,
+#findPrev,
+#findNext,
+#findOpenCdv,
+#findClose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 11px;
+  opacity: 0.72;
+}
+
+.findModifier:hover,
+#findPrev:hover,
+#findNext:hover,
+#findOpenCdv:hover,
+#findClose:hover {
+  opacity: 1;
+  background-color: var(--gg-accent);
+}
+
+.findModifier.active,
+#findOpenCdv.active {
+  opacity: 1;
+  outline: 1px solid var(--gg-ring);
+  background-color: rgba(0, 127, 212, 0.22);
+}
+
+#findPrev svg,
+#findNext svg,
+#findOpenCdv svg,
+#findClose svg {
+  width: 14px;
+  height: 14px;
+  fill: var(--gg-popover-fg);
+}
+
+#findPrev.disabled,
+#findNext.disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+
+#findPosition {
+  min-width: 68px;
+  font-size: 12px;
+  text-align: center;
+  color: var(--gg-muted-fg);
+}
+
+.findMatch {
+  background-color: var(--gg-find-match);
+  border-radius: 2px;
+  outline: 1px solid rgba(234, 92, 0, 0.65);
+}
+
+/* ---- Repository Settings Widget ---- */
+
+#settingsWidget {
+  display: block;
+  position: fixed;
+  top: -100vh;
+  right: 16px;
+  width: min(410px, calc(100vw - 32px));
+  max-height: 88vh;
+  padding: 0 12px 10px 12px;
+  z-index: 32;
+  background-color: var(--gg-popover);
+  border: 1px solid var(--gg-border);
+  border-top: none;
+  border-radius: 0 0 6px 6px;
+  box-shadow: 0 8px 28px var(--gg-shadow);
+  color: var(--gg-popover-fg);
+  overflow-x: hidden;
+  overflow-y: auto;
+  user-select: none;
+}
+
+#settingsWidget.active {
+  top: 0;
+}
+
+#settingsWidget.transition {
+  transition: top 0.18s ease-out;
+}
+
+#settingsWidget h2 {
+  margin: 10px 28px;
+  font-size: 15px;
+  text-align: center;
+}
+
+#settingsClose {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#settingsClose:hover {
+  background-color: var(--gg-accent);
+}
+
+#settingsClose svg {
+  width: 15px;
+  height: 15px;
+  fill: var(--gg-popover-fg);
+}
+
+#settingsLoading {
+  display: none;
+  text-align: center;
+  padding: 12px;
+}
+
+#settingsLoading svg {
+  width: 15px;
+  height: 15px;
+  fill: var(--gg-popover-fg);
+  margin-right: 6px;
+  vertical-align: middle;
+  animation: loadingSpin 1.1s linear infinite;
+}
+
+.settingsSection {
+  border-top: 1px solid var(--gg-border);
+  padding: 8px 4px;
+}
+
+.settingsSection h3 {
+  margin: 2px 0 8px 0;
+  font-size: 13.5px;
+  text-align: center;
+}
+
+.settingsSection table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.settingsSection td {
+  padding: 4px 4px;
+  vertical-align: middle;
+}
+
+.settingsSection td.left {
+  text-align: left;
+  white-space: nowrap;
+}
+
+.settingsSection td.leftWithEllipsis {
+  width: 100%;
+  max-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.settingsSection td.right {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.settingsSection td.btns div,
+.hideRemoteBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.settingsSection td.btns div:hover,
+.hideRemoteBtn:hover {
+  background-color: var(--gg-accent);
+}
+
+.settingsSection td.btns svg,
+.hideRemoteBtn svg {
+  width: 13px;
+  height: 13px;
+  fill: var(--gg-popover-fg);
+  opacity: 0.78;
+}
+
+.swCheckboxList {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.swCheckboxList label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+
+.settingsSectionButtons {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.settingsSectionButtons > div {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.settingsSectionButtons > div:hover {
+  background-color: var(--gg-accent);
+}
+
+.settingsSectionButtons svg {
+  width: 13px;
+  height: 13px;
+  fill: var(--gg-popover-fg);
+}
+
+.swError {
+  color: var(--gg-danger);
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+/* ---- Loading / Empty / Toast ---- */
+
+#loadingHeader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 28px;
+  color: var(--gg-muted-fg);
+}
+
+#loadingHeader svg {
+  width: 16px;
+  height: 16px;
+  fill: var(--gg-muted-fg);
+  animation: loadingSpin 1.1s linear infinite;
+}
+
+.emptyState {
+  padding: 36px 20px;
+  text-align: center;
+  color: var(--gg-muted-fg);
+}
+
+.emptyState h2,
+.emptyState h3 {
+  color: var(--gg-fg);
+  margin: 0 0 8px 0;
+}
+
+#gitGraphToast {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  padding: 7px 14px;
+  border-radius: 5px;
+  background-color: var(--gg-popover);
+  color: var(--gg-popover-fg);
+  border: 1px solid var(--gg-border);
+  box-shadow: 0 4px 16px var(--gg-shadow);
+  font-size: 12.5px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+  z-index: 60;
+}
+
+#gitGraphToast.visible {
+  opacity: 1;
+  transform: translateY(0);
+}

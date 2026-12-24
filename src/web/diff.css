@@ -1,0 +1,315 @@
+:root {
+  --gd-bg: var(--orca-background, #1e1e1e);
+  --gd-fg: var(--orca-foreground, #d4d4d4);
+  --gd-card: var(--orca-card, #252526);
+  --gd-muted: var(--orca-muted, rgba(128, 128, 128, 0.14));
+  --gd-muted-fg: var(--orca-muted-foreground, #8c8c8c);
+  --gd-border: var(--orca-border, rgba(128, 128, 128, 0.3));
+  --gd-accent: var(--orca-accent, rgba(128, 128, 128, 0.22));
+  --gd-primary: var(--orca-primary, #007fd4);
+  --gd-font-sans: var(--orca-font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  --gd-font-mono: var(--orca-font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
+  --gd-code-size: 13px;
+  --gd-code-lh: 1.5;
+  --gd-add-bg: rgba(46, 160, 67, 0.17);
+  --gd-add-word: rgba(46, 160, 67, 0.42);
+  --gd-add-gutter: rgba(46, 160, 67, 0.26);
+  --gd-add-fg: #73c991;
+  --gd-del-bg: rgba(248, 81, 73, 0.17);
+  --gd-del-word: rgba(248, 81, 73, 0.42);
+  --gd-del-gutter: rgba(248, 81, 73, 0.26);
+  --gd-del-fg: #f48771;
+  --gd-hunk-bg: rgba(56, 139, 253, 0.14);
+  --gd-hunk-fg: #79c0ff;
+  --gd-empty-bg: rgba(128, 128, 128, 0.06);
+}
+
+html.light {
+  --gd-add-bg: rgba(46, 160, 67, 0.14);
+  --gd-add-word: rgba(46, 160, 67, 0.34);
+  --gd-add-gutter: rgba(46, 160, 67, 0.22);
+  --gd-add-fg: #1a7f37;
+  --gd-del-bg: rgba(207, 34, 46, 0.13);
+  --gd-del-word: rgba(207, 34, 46, 0.32);
+  --gd-del-gutter: rgba(207, 34, 46, 0.2);
+  --gd-del-fg: #cf222e;
+  --gd-hunk-bg: rgba(9, 105, 218, 0.1);
+  --gd-hunk-fg: #0969da;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--gd-bg);
+  color: var(--gd-fg);
+  font-family: var(--gd-font-sans);
+  font-size: 13px;
+}
+
+#diffApp {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+#diffHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  background-color: var(--gd-card);
+  border-bottom: 1px solid var(--gd-border);
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.diffTitleGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  font-family: var(--gd-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.statusBadge.A,
+.statusBadge.U {
+  background-color: var(--gd-add-gutter);
+  color: var(--gd-add-fg);
+}
+
+.statusBadge.D {
+  background-color: var(--gd-del-gutter);
+  color: var(--gd-del-fg);
+}
+
+.statusBadge.M,
+.statusBadge.R {
+  background-color: var(--gd-hunk-bg);
+  color: var(--gd-hunk-fg);
+}
+
+.diffFilePath {
+  font-family: var(--gd-font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.diffRangeBadge {
+  font-family: var(--gd-font-mono);
+  font-size: 11.5px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background-color: var(--gd-muted);
+  color: var(--gd-muted-fg);
+  flex-shrink: 0;
+}
+
+.diffStats {
+  font-family: var(--gd-font-mono);
+  font-size: 12px;
+  display: inline-flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.diffStats .add {
+  color: var(--gd-add-fg);
+}
+
+.diffStats .del {
+  color: var(--gd-del-fg);
+}
+
+.diffActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.diffBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 4px;
+  border: 1px solid var(--gd-border);
+  background-color: transparent;
+  color: var(--gd-fg);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.diffBtn:hover {
+  background-color: var(--gd-accent);
+}
+
+.diffBtn.active {
+  background-color: var(--gd-primary);
+  border-color: var(--gd-primary);
+  color: #ffffff;
+}
+
+.diffBtn svg {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+
+.segmented {
+  display: inline-flex;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--gd-border);
+}
+
+.segmented .diffBtn {
+  border: none;
+  border-radius: 0;
+  height: 24px;
+}
+
+.segmented .diffBtn + .diffBtn {
+  border-left: 1px solid var(--gd-border);
+}
+
+#diffBody {
+  flex: 1;
+  overflow: auto;
+  font-family: var(--gd-font-mono);
+  font-size: var(--gd-code-size);
+  line-height: var(--gd-code-lh);
+}
+
+.diffNotice {
+  padding: 28px;
+  text-align: center;
+  color: var(--gd-muted-fg);
+  font-family: var(--gd-font-sans);
+}
+
+.diffTruncatedBanner {
+  padding: 6px 14px;
+  background-color: var(--gd-hunk-bg);
+  color: var(--gd-hunk-fg);
+  font-family: var(--gd-font-sans);
+  font-size: 12px;
+  border-bottom: 1px solid var(--gd-border);
+}
+
+table.diffTable {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+table.diffTable td {
+  padding: 0 8px;
+  vertical-align: top;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+table.diffTable td.ln {
+  width: 52px;
+  padding: 0 8px;
+  text-align: right;
+  color: var(--gd-muted-fg);
+  user-select: none;
+  border-right: 1px solid var(--gd-border);
+  white-space: nowrap;
+}
+
+table.diffTable td.sign {
+  width: 20px;
+  padding: 0 4px;
+  text-align: center;
+  user-select: none;
+}
+
+table.diffTable tr.hunkRow td {
+  background-color: var(--gd-hunk-bg);
+  color: var(--gd-hunk-fg);
+  padding: 4px 10px;
+  border-top: 1px solid var(--gd-border);
+  border-bottom: 1px solid var(--gd-border);
+  user-select: none;
+}
+
+/* Unified row colors */
+tr.lineAdd td.code,
+tr.lineAdd td.sign {
+  background-color: var(--gd-add-bg);
+}
+tr.lineAdd td.ln {
+  background-color: var(--gd-add-gutter);
+}
+tr.lineAdd td.sign {
+  color: var(--gd-add-fg);
+}
+
+tr.lineDel td.code,
+tr.lineDel td.sign {
+  background-color: var(--gd-del-bg);
+}
+tr.lineDel td.ln {
+  background-color: var(--gd-del-gutter);
+}
+tr.lineDel td.sign {
+  color: var(--gd-del-fg);
+}
+
+/* Split cell colors */
+table.splitTable td.splitDivider {
+  border-left: 1px solid var(--gd-border);
+}
+td.cellAdd {
+  background-color: var(--gd-add-bg);
+}
+td.lnAdd {
+  background-color: var(--gd-add-gutter);
+  color: var(--gd-add-fg);
+}
+td.cellDel {
+  background-color: var(--gd-del-bg);
+}
+td.lnDel {
+  background-color: var(--gd-del-gutter);
+  color: var(--gd-del-fg);
+}
+td.cellEmpty {
+  background-color: var(--gd-empty-bg);
+}
+
+.wordAdd {
+  background-color: var(--gd-add-word);
+  border-radius: 2px;
+}
+
+.wordDel {
+  background-color: var(--gd-del-word);
+  border-radius: 2px;
+}
