@@ -169,7 +169,8 @@ function render(): void {
     const rows = rawLines
       .map((line, i) => `<tr><td class="ln">${i + 1}</td><td class="code">${escapeHtml(line) || ' '}</td></tr>`)
       .join('')
-    bodyElem.innerHTML = `${truncBanner}<table class="diffTable"><tbody>${rows}</tbody></table>`
+    bodyElem.innerHTML =
+      `${truncBanner}<table class="diffTable"><colgroup><col style="width:56px"><col></colgroup><tbody>${rows}</tbody></table>`
     return
   }
 
@@ -195,7 +196,8 @@ function render(): void {
         )
       }
     }
-    bodyElem.innerHTML = `${truncBanner}<table class="diffTable"><tbody>${rows.join('')}</tbody></table>`
+    bodyElem.innerHTML =
+      `${truncBanner}<table class="diffTable"><colgroup><col style="width:54px"><col style="width:54px"><col style="width:22px"><col></colgroup><tbody>${rows.join('')}</tbody></table>`
     return
   }
 
@@ -224,7 +226,8 @@ function render(): void {
       )
     }
   }
-  bodyElem.innerHTML = `${truncBanner}<table class="diffTable splitTable"><tbody>${splitRows.join('')}</tbody></table>`
+  bodyElem.innerHTML =
+    `${truncBanner}<table class="diffTable splitTable"><colgroup><col style="width:54px"><col style="width:calc(50% - 54px)"><col style="width:54px"><col style="width:calc(50% - 54px)"></colgroup><tbody>${splitRows.join('')}</tbody></table>`
 }
 
 async function loadFromText(text: string): Promise<void> {

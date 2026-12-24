@@ -8,7 +8,7 @@ import { RepoManager } from './repoManager.ts'
 import { PluginStateStore, readPluginConfig } from './state.ts'
 import { createRepoWatcher, type RepoWatcherHandle } from './watcher.ts'
 
-const PLUGIN_VERSION = '1.0.0'
+const PLUGIN_VERSION = '1.0.1'
 
 let watchers = new Map<string, RepoWatcherHandle>()
 let disposables: Disposable[] = []

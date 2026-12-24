@@ -1,6 +1,7 @@
 import { assert, test } from 'orca/testing'
 import { DEFAULT_GRAPH_COLOURS, UNCOMMITTED_HASH, type GitCommitNode, type GitFileChange } from '../shared/protocol.ts'
 import {
+  abbrevCommit,
   applySpaceSubstitution,
   buildFileTree,
   buildPullRequestUrl,
@@ -166,7 +167,9 @@ test('formatRichText escapes HTML, renders markdown, links URLs & issues, and hi
   assert.ok(html.includes('https://example.com/a'))
 })
 
-test('formatDate, space substitution, PR URL detection and unified diff parser', () => {
+test('formatDate, abbrevCommit, space substitution, PR URL detection and unified diff parser', () => {
+  assert.equal(abbrevCommit('b251726517781f32'), 'b2517265')
+  assert.equal(abbrevCommit('b251726517781f32^'), 'b2517265^')
   const rel = formatDate(1700000000 - 300, 'Relative', 1700000000 * 1000)
   assert.equal(rel.value, '5 minutes ago')
   assert.match(formatDate(1700000000, 'ISO Date Only').value, /^\d{4}-\d{2}-\d{2}$/)

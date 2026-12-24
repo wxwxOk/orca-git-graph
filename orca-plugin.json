@@ -3,9 +3,9 @@
   "manifestVersion": 2,
   "execution": "trusted-worker",
   "id": "git-graph",
-  "name": "Git Graph",
-  "version": "1.0.0",
-  "description": "View a Git Graph of your repository, inspect commits and diffs, and perform Git actions directly from the graph.",
+  "name": "Git Graph (VS Code 1:1)",
+  "version": "1.0.1",
+  "description": "Faithful 1:1 replica of the classic VS Code Git Graph extension for Orca: interactive SVG commit graph, inline/docked commit details, side-by-side diffs, branch/tag/stash context menus, find widget, and code review tracking.",
   "author": {
     "name": "wxwxOk",
     "url": "https://github.com/wxwxOk"
@@ -16,8 +16,30 @@
   "icon": "images/icon.png",
   "cover": {
     "path": "images/cover.png",
-    "alt": "Git Graph for Orca showing a multi-branch commit graph with smooth curved lanes, branch and tag badges, and commit history"
+    "alt": "Git Graph (VS Code 1:1) for Orca showing a multi-branch commit graph with smooth curved lanes, branch and tag badges, and commit history"
   },
+  "screenshots": [
+    {
+      "path": "images/screenshot-graph.png",
+      "alt": "VS Code 1:1 Git Graph view with 4-lane rounded Bezier curves, combined local and remote branch pills, tags, stash, and uncommitted changes",
+      "caption": "1:1 VS Code Git Graph: 12-colour rounded/angular lanes, branch & tag pills, stashes, and uncommitted changes"
+    },
+    {
+      "path": "images/screenshot-details.png",
+      "alt": "Inline Commit Details View inside the commit graph with continuous branch curves, Markdown body, compact file tree, and Code Review controls",
+      "caption": "Inline & Docked Commit Details View with seamless graph lanes, compact file tree, and Code Review tracking"
+    },
+    {
+      "path": "images/screenshot-actions.png",
+      "alt": "Find Widget highlighting matching commits alongside the right-click commit context menu with Tag, Branch, Cherry Pick, Merge, Rebase, and Reset",
+      "caption": "Full VS Code Git Graph context menus and slide-down Find Widget with regex & case-sensitive highlights"
+    },
+    {
+      "path": "images/screenshot-diff.png",
+      "alt": "Side-by-Side Git Diff editor tab comparing a TypeScript file with red and green hunks, line numbers, and intra-line word diff highlights",
+      "caption": "Side-by-Side & Unified Diff / Revision Viewer (.gitgraph-diff) with intra-line word highlights"
+    }
+  ],
   "engines": {
     "orca": ">=1.4.300"
   },

@@ -1,10 +1,26 @@
-# Git Graph for Orca
+# Git Graph (VS Code 1:1) for Orca
 
-A faithful 1:1 port of the VS Code **Git Graph** extension for **Orca**, built natively on Orca Plugin Manifest v2 (`trusted-worker`, HTML sidebar panel, full-width `.gitgraph` and `.gitgraph-diff` custom editors, status bar shortcut, and command palette integration).
+A faithful **1:1 replica of the classic VS Code Git Graph extension** (`mhutchie.git-graph`) built natively for **Orca** on Plugin Manifest v2 (`trusted-worker`, HTML sidebar panel, full-width `.gitgraph` and `.gitgraph-diff` custom editors, status bar shortcut, and command palette integration).
+
+> Note: This is an independent community port inspired by the classic VS Code Git Graph workflow and is not affiliated with Microsoft or the original VS Code extension author.
+
+## Screenshots
+
+### 1:1 VS Code Git Graph View
+![1:1 VS Code Git Graph commit history](images/screenshot-graph.png)
+
+### Inline & Docked Commit Details View + Code Review
+![Inline Commit Details View with compact file tree](images/screenshot-details.png)
+
+### Full Context Menus & Find Widget
+![Context menu actions and Find Widget highlights](images/screenshot-actions.png)
+
+### Side-by-Side & Unified Diff / Revision Viewer
+![Side-by-Side Diff Viewer](images/screenshot-diff.png)
 
 ## Installation
 
-Install directly from Orca's **Community Plugins** marketplace, or via the Orca CLI:
+Install directly from Orca's **Community Plugins** marketplace (search `Git Graph (VS Code 1:1)`), or via the Orca CLI:
 
 ```bash
 orca plugin install wxwxOk/orca-git-graph
@@ -12,13 +28,13 @@ orca plugin install wxwxOk/orca-git-graph
 
 ## Features
 
-- **Commit Graph & Table**:
+- **1:1 VS Code Commit Graph & Table**:
   - 12-colour branch lane layout with `rounded` (smooth cubic Bezier) and `angular` styles, crossing shadow strokes, HEAD open circle, stash double-ring, and configurable uncommitted changes rendering.
   - Resizable columns (`Graph`, `Description`, `Date`, `Author`, `Commit`) with column-header right-click menu to show/hide columns and switch Commit Ordering (`date`, `author-date`, `topo`).
   - Combined local & remote branch pills, tag pills (annotated & lightweight), stash pills, 3 reference label alignment modes, merge/non-HEAD ancestor muting, inline Markdown, clickable URLs, and Issue Linking.
   - Vertex hover tooltip showing HEAD ancestry and every branch, tag, and stash containing that commit.
   - Automatically follows Orca workspace/project switching in the sidebar panel, plus one-click pop-out to a full-width `.gitgraph` editor tab.
-- **Full Git Actions (Context Menus & Dialogs)**:
+- **Complete Git Actions (Context Menus & Dialogs)**:
   - **Commits**: Add Tag, Create Branch, Checkout (detached HEAD), Cherry Pick, Revert, Drop, Merge, Rebase (non-interactive & interactive in Orca Terminal), Reset (`soft` / `mixed` / `hard`), Copy Hash / Subject.
   - **Local Branches**: Checkout, Rename, Delete (force & remote delete), Merge, Rebase, Push (multi-remote, upstream, normal / force-with-lease / force), Create Pull Request, Create Archive (`.zip` / `.tar`), Select/Unselect in Branches Dropdown, Copy Name.
   - **Remote Branches**: Checkout, Delete Remote Branch, Fetch into Local Branch, Merge, Pull, Create Pull Request, Create Archive, Select/Unselect in Branches Dropdown, Copy Name.

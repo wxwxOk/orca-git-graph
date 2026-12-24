@@ -19,6 +19,10 @@ export function escapeHtml(str: string): string {
 }
 
 export function abbrevCommit(hash: string): string {
+  if (hash.endsWith('^')) {
+    const base = hash.slice(0, -1)
+    return `${base.length > 8 ? base.slice(0, 8) : base}^`
+  }
   return hash.length > 8 ? hash.slice(0, 8) : hash
 }
 
