@@ -2,6 +2,14 @@
 
 A faithful 1:1 port of the VS Code **Git Graph** extension for **Orca**, built natively on Orca Plugin Manifest v2 (`trusted-worker`, HTML sidebar panel, full-width `.gitgraph` and `.gitgraph-diff` custom editors, status bar shortcut, and command palette integration).
 
+## Installation
+
+Install directly from Orca's **Community Plugins** marketplace, or via the Orca CLI:
+
+```bash
+orca plugin install wxwxOk/orca-git-graph
+```
+
 ## Features
 
 - **Commit Graph & Table**:
@@ -9,6 +17,7 @@ A faithful 1:1 port of the VS Code **Git Graph** extension for **Orca**, built n
   - Resizable columns (`Graph`, `Description`, `Date`, `Author`, `Commit`) with column-header right-click menu to show/hide columns and switch Commit Ordering (`date`, `author-date`, `topo`).
   - Combined local & remote branch pills, tag pills (annotated & lightweight), stash pills, 3 reference label alignment modes, merge/non-HEAD ancestor muting, inline Markdown, clickable URLs, and Issue Linking.
   - Vertex hover tooltip showing HEAD ancestry and every branch, tag, and stash containing that commit.
+  - Automatically follows Orca workspace/project switching in the sidebar panel, plus one-click pop-out to a full-width `.gitgraph` editor tab.
 - **Full Git Actions (Context Menus & Dialogs)**:
   - **Commits**: Add Tag, Create Branch, Checkout (detached HEAD), Cherry Pick, Revert, Drop, Merge, Rebase (non-interactive & interactive in Orca Terminal), Reset (`soft` / `mixed` / `hard`), Copy Hash / Subject.
   - **Local Branches**: Checkout, Rename, Delete (force & remote delete), Merge, Rebase, Push (multi-remote, upstream, normal / force-with-lease / force), Create Pull Request, Create Archive (`.zip` / `.tar`), Select/Unselect in Branches Dropdown, Copy Name.
@@ -35,3 +44,7 @@ orca plugin check . --json
 orca plugin test . --json
 orca plugin inspect . --json
 ```
+
+## License
+
+MIT

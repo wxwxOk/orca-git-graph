@@ -6,8 +6,18 @@
   "name": "Git Graph",
   "version": "1.0.0",
   "description": "View a Git Graph of your repository, inspect commits and diffs, and perform Git actions directly from the graph.",
+  "author": {
+    "name": "wxwxOk",
+    "url": "https://github.com/wxwxOk"
+  },
+  "repository": "https://github.com/wxwxOk/orca-git-graph",
+  "homepage": "https://github.com/wxwxOk/orca-git-graph",
   "license": "MIT",
   "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.png",
+    "alt": "Git Graph for Orca showing a multi-branch commit graph with smooth curved lanes, branch and tag badges, and commit history"
+  },
   "engines": {
     "orca": ">=1.4.300"
   },
