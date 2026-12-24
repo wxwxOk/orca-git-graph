@@ -92,6 +92,9 @@ class GitGraphApp {
   private tooltipElem: HTMLElement | null = null
   private tooltipTimer: ReturnType<typeof setTimeout> | null = null
   private lastStashIndex = -1
+  private lastFocusedWorkspaceKey: string | null = null
+  private workspaceEventInitialized = false
+  private pendingSwitch: { preferRoot?: string; preferWorkspaceId?: string } | null = null
   private toastTimer: ReturnType<typeof setTimeout> | null = null
   private toastElem: HTMLElement | null = null
 
@@ -518,8 +521,26 @@ class GitGraphApp {
       }
     })
 
-    orca.plugin.on('repos.updated', ({ activeRepo }) => {
-      void this.reloadReposList(activeRepo ?? undefined)
+    orca.plugin.on('repos.updated', ({ activeRepo, workspaceSwitched }) => {
+      void this.reloadReposList({
+        preferRoot: activeRepo ?? undefined,
+        forceSwitch: workspaceSwitched
+      })
+    })
+
+    orca.on('workspace.changed', ({ context }) => {
+      const nextKey = context ? (context.workspaceId ?? `${context.displayName}:${context.branch}`) : null
+      if (!this.workspaceEventInitialized) {
+        this.workspaceEventInitialized = true
+        this.lastFocusedWorkspaceKey = nextKey
+        return
+      }
+      if (!nextKey || nextKey === this.lastFocusedWorkspaceKey) return
+      this.lastFocusedWorkspaceKey = nextKey
+      void this.reloadReposList({
+        preferWorkspaceId: context?.workspaceId,
+        forceSwitch: true
+      })
     })
 
     orca.plugin.on('config.changed', ({ config }) => {
@@ -606,6 +627,12 @@ class GitGraphApp {
 
       this.updateRepoDropdown()
       await this.loadRepoAndCommits(true)
+
+      if (this.pendingSwitch) {
+        const next = this.pendingSwitch
+        this.pendingSwitch = null
+        await this.reloadReposList({ ...next, forceSwitch: true })
+      }
     } catch (err) {
       this.setRefreshing(false)
       this.renderEmptyState(
@@ -616,19 +643,54 @@ class GitGraphApp {
     }
   }
 
-  private async reloadReposList(preferRoot?: string): Promise<void> {
-    try {
-      const res = await requestPlugin('graph.loadRepos', preferRoot ? { preferRoot } : {})
-      this.repos = res.repos
-      if (!this.currentRepoRoot || !this.repos.some((r) => r.root === this.currentRepoRoot)) {
-        this.currentRepoRoot = res.activeRepo
-        this.closeCdv(false)
+  private async reloadReposList(options?: {
+    preferRoot?: string
+    preferWorkspaceId?: string
+    forceSwitch?: boolean
+    forceReload?: boolean
+  }): Promise<void> {
+    if (!this.config) {
+      if (options?.forceSwitch) {
+        this.pendingSwitch = {
+          preferRoot: options.preferRoot,
+          preferWorkspaceId: options.preferWorkspaceId
+        }
       }
+      return
+    }
+    try {
+      const payload: { preferRoot?: string; preferWorkspaceId?: string } = {}
+      if (options?.preferRoot) payload.preferRoot = options.preferRoot
+      if (options?.preferWorkspaceId) payload.preferWorkspaceId = options.preferWorkspaceId
+      const res = await requestPlugin('graph.loadRepos', payload)
+      this.repos = res.repos
+
+      const currentStillExists =
+        this.currentRepoRoot !== null && this.repos.some((r) => r.root === this.currentRepoRoot)
+      const shouldAutoSwitch =
+        Boolean(options?.forceSwitch) &&
+        this.mode === 'panel' &&
+        res.activeRepo !== null &&
+        res.activeRepo !== this.currentRepoRoot
+
+      let switched = false
+      if (!currentStillExists || shouldAutoSwitch) {
+        if (res.activeRepo !== this.currentRepoRoot) {
+          this.currentRepoRoot = res.activeRepo
+          this.closeCdv(false)
+          this.selectedBranches = []
+          if (this.config) this.maxCommits = this.config.initialLoadCommits
+          switched = true
+        }
+      }
+
       this.updateRepoDropdown()
-      if (this.currentRepoRoot) {
-        await this.loadRepoAndCommits(false)
-      } else {
+      if (!this.currentRepoRoot) {
         this.renderEmptyState('No Git Repositories Found', 'Open a Git workspace in Orca to view its graph.', true)
+        return
+      }
+      if (switched || options?.forceReload) {
+        await this.loadRepoAndCommits(switched)
       }
     } catch (err) {
       this.renderEmptyState('Unable to Load Repositories', err instanceof Error ? err.message : String(err), true)
@@ -893,7 +955,9 @@ class GitGraphApp {
       (showRescan ? `<div id="rescanForReposBtn" class="roundedBtn">Re-scan workspaces for repositories</div>` : '') +
       `</div>`
     this.footerElem.innerHTML = ''
-    document.getElementById('rescanForReposBtn')?.addEventListener('click', () => void this.reloadReposList())
+    document.getElementById('rescanForReposBtn')?.addEventListener('click', () =>
+      void this.reloadReposList({ forceReload: true })
+    )
   }
 
   private getVisibleColumns(): Array<'Graph' | 'Description' | 'Date' | 'Author' | 'Commit'> {

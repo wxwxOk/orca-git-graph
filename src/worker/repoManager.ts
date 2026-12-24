@@ -116,10 +116,14 @@ export class RepoManager {
     }
 
     let focusedWorkspaceId: string | null = preferWorkspaceId ?? null
+    let focusedDisplayName: string | null = null
+    let focusedBranch: string | null = null
     if (!focusedWorkspaceId) {
       try {
         const ctx = await this.orca.host.call('workspace.readContext', {})
         if (ctx?.workspaceId) focusedWorkspaceId = ctx.workspaceId
+        if (ctx?.displayName) focusedDisplayName = ctx.displayName
+        if (ctx?.branch) focusedBranch = ctx.branch
       } catch {
         // ignore
       }
@@ -163,7 +167,13 @@ export class RepoManager {
     }
 
     for (const ws of workspaces) {
-      const isFocused = focusedWorkspaceId !== null && ws.id === focusedWorkspaceId
+      const matchesById = focusedWorkspaceId !== null && ws.id === focusedWorkspaceId
+      const matchesByContext =
+        focusedWorkspaceId === null &&
+        focusedDisplayName !== null &&
+        (ws.name === focusedDisplayName || ws.project === focusedDisplayName) &&
+        (!focusedBranch || !ws.branch || ws.branch === focusedBranch)
+      const isFocused = matchesById || matchesByContext
       const displayName = ws.project ? `${ws.project} (${ws.name})` : ws.name
       await register(ws.path, ws.id, displayName, isFocused)
     }

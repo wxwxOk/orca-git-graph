@@ -340,7 +340,7 @@ declare module 'orca' {
       }
     }
     'graph.loadRepos': {
-      input?: { preferRoot?: string }
+      input?: { preferRoot?: string; preferWorkspaceId?: string }
       output: {
         repos: RepoEntry[]
         activeRepo: string | null
@@ -666,7 +666,7 @@ declare module 'orca' {
 
   interface PluginPanelEvents {
     'repo.changed': { root: string }
-    'repos.updated': { activeRepo: string | null }
+    'repos.updated': { activeRepo: string | null; workspaceSwitched: boolean }
     'config.changed': { config: GraphPluginConfig }
     'action.fetch': { repo: string | null }
     'codeReviews.cleared': Record<string, never>

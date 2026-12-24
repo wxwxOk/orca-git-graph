@@ -103,15 +103,49 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     })
   )
 
-  const notifyReposUpdated = async () => {
-    const { activeRepo } = await repoManager.discoverRepos()
-    orca.panels.post('repos.updated', { activeRepo })
+  let lastFocusedWorkspaceKey: string | null = null
+  const workspaceKeyFromContext = (
+    ctx: { workspaceId?: string; branch: string; displayName: string } | null | undefined
+  ): string | null => {
+    if (!ctx) return null
+    return ctx.workspaceId ?? `${ctx.displayName}:${ctx.branch}`
+  }
+
+  try {
+    const initialCtx = await orca.host.call('workspace.readContext', {})
+    lastFocusedWorkspaceKey = workspaceKeyFromContext(initialCtx)
+  } catch {
+    // ignore
+  }
+
+  const notifyReposUpdated = async (options: { preferWorkspaceId?: string; workspaceSwitched: boolean }) => {
+    const { activeRepo } = await repoManager.discoverRepos(undefined, options.preferWorkspaceId)
+    if (options.workspaceSwitched && activeRepo) {
+      await stateStore.setLastActiveRepo(activeRepo)
+      await ensureWatching(activeRepo)
+    }
+    orca.panels.post('repos.updated', {
+      activeRepo,
+      workspaceSwitched: options.workspaceSwitched
+    })
   }
 
   disposables.push(
-    orca.events.on('workspace.changed', () => void notifyReposUpdated()),
-    orca.events.on('workspace.created', () => void notifyReposUpdated()),
-    orca.events.on('workspace.removed', () => void notifyReposUpdated())
+    orca.events.on('workspace.changed', async (payload) => {
+      const nextKey = workspaceKeyFromContext(payload.context)
+      if (!nextKey || nextKey === lastFocusedWorkspaceKey) return
+      lastFocusedWorkspaceKey = nextKey
+      await notifyReposUpdated({
+        preferWorkspaceId: payload.context?.workspaceId,
+        workspaceSwitched: true
+      })
+    }),
+    orca.events.on('workspace.created', async () => {
+      await notifyReposUpdated({ workspaceSwitched: false })
+    }),
+    orca.events.on('workspace.removed', async () => {
+      await notifyReposUpdated({ workspaceSwitched: false })
+    })
   )
 
   // ---- Commands ----
@@ -189,7 +223,7 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     }),
 
     orca.panels.handle('graph.loadRepos', async (input) => {
-      return repoManager.discoverRepos(input?.preferRoot)
+      return repoManager.discoverRepos(input?.preferRoot, input?.preferWorkspaceId)
     }),
 
     orca.panels.handle('graph.loadRepoInfo', async (input, { signal }) => {

@@ -6,7 +6,7 @@ import { afterEach, assert, mockHost, mountWorker, test } from 'orca/testing'
 import { UNCOMMITTED_HASH } from '../shared/protocol.ts'
 import * as workerMain from '../worker/main.ts'
 
-let tempDir: string | null = null
+let tempDirs: string[] = []
 
 function git(cwd: string, ...args: string[]): string {
   return execFileSync('git', args, {
@@ -24,7 +24,7 @@ function git(cwd: string, ...args: string[]): string {
 
 function createTempRepo(): string {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'orca-git-graph-test-')))
-  tempDir = dir
+  tempDirs.push(dir)
   git(dir, 'init', '-b', 'main')
   git(dir, 'config', 'user.name', 'Test Author')
   git(dir, 'config', 'user.email', 'author@example.com')
@@ -48,10 +48,10 @@ function createTempRepo(): string {
 }
 
 afterEach(() => {
-  if (tempDir) {
-    rmSync(tempDir, { recursive: true, force: true })
-    tempDir = null
+  for (const dir of tempDirs) {
+    rmSync(dir, { recursive: true, force: true })
   }
+  tempDirs = []
 })
 
 function buildMockHost(repoPath: string) {
@@ -322,6 +322,89 @@ test('worker discovers repo, loads commits/details/diffs/tags, and executes Git 
     assert.equal(archive.error, null)
     assert.ok(archive.base64 && archive.base64.length > 0)
 
+    assert.deepEqual(worker.refusals, [])
+  } finally {
+    await worker.deactivate()
+  }
+})
+
+test('worker auto-switches active repo when Orca workspace.changed switches projects', async () => {
+  const repoA = createTempRepo()
+  const repoB = createTempRepo()
+
+  const host = mockHost({
+    results: {
+      'workspace.list': {
+        workspaces: [
+          {
+            id: 'ws-a',
+            kind: 'worktree',
+            name: 'main',
+            project: 'project-a',
+            projectId: 'proj-a',
+            path: repoA,
+            branch: 'main',
+            hostId: 'local'
+          },
+          {
+            id: 'ws-b',
+            kind: 'worktree',
+            name: 'main',
+            project: 'project-b',
+            projectId: 'proj-b',
+            path: repoB,
+            branch: 'main',
+            hostId: 'local'
+          }
+        ],
+        truncated: false
+      },
+      'workspace.readContext': {
+        workspaceId: 'ws-a',
+        branch: 'main',
+        displayName: 'project-a',
+        terminals: []
+      },
+      'statusBar.update': { ok: true }
+    }
+  })
+
+  const worker = await mountWorker(workerMain, { host })
+  try {
+    const init = await worker.request('graph.init')
+    assert.equal(init.activeRepo, repoA)
+    assert.equal(init.repos.length, 2)
+
+    // Same workspace event (e.g. terminal opened) must NOT trigger a repo switch
+    await worker.emit('workspace.changed', {
+      context: {
+        workspaceId: 'ws-a',
+        branch: 'main',
+        displayName: 'project-a',
+        terminals: [{ id: 't1', title: 'zsh' }]
+      }
+    })
+    assert.equal(worker.posts.filter((p) => p.event === 'repos.updated').length, 0)
+
+    // Switching to project B MUST broadcast repos.updated with workspaceSwitched: true & activeRepo: repoB
+    host.respond('workspace.readContext', {
+      workspaceId: 'ws-b',
+      branch: 'main',
+      displayName: 'project-b',
+      terminals: []
+    })
+    await worker.emit('workspace.changed', {
+      context: {
+        workspaceId: 'ws-b',
+        branch: 'main',
+        displayName: 'project-b',
+        terminals: []
+      }
+    })
+
+    const updatePosts = worker.posts.filter((p) => p.event === 'repos.updated')
+    assert.equal(updatePosts.length, 1)
+    assert.deepEqual(updatePosts[0].payload, { activeRepo: repoB, workspaceSwitched: true })
     assert.deepEqual(worker.refusals, [])
   } finally {
     await worker.deactivate()
